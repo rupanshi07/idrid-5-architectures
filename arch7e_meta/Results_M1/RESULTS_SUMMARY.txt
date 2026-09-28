@@ -1,0 +1,21 @@
+﻿EXPERIMENT M1: 7G + classification-only gated META fusion + attention pooling
+(P7 preprocessing; segmentation path identical to M0, META never touches it)
+================================================================================
+EX Dice 0.7240 | SE Dice 0.6773 | Mean Dice 0.7007
+Accuracy 0.6311 | Quadratic Kappa 0.7691 | n=103
+
+Comparison:
+  M0 (META off)   Dice 0.6920  Acc 0.6117  QWK 0.7165
+  7G-v2           Dice 0.6937  Acc 0.6408  QWK 0.7593
+  M1              Dice 0.7007  Acc 0.6311  QWK 0.7691  <- best single-model QWK
+  Ensemble v1     Dice 0.7098  Acc 0.4854  QWK 0.7730  <- best overall
+
+FINDING: The original ungated META model collapsed segmentation (Dice 0.4947)
+because META altered the shared representation. Restricting META to the
+classification branch through a learned gate restored segmentation and raised
+QWK by +0.053 over M0.
+
+CAVEATS: (1) M1 was resumed after CUDA OOM crashes (~45-50 total epochs, LR
+schedule restarted) while M0 ran a clean 40 epochs, so part of the gain may be
+extra training. (2) Test set reused across many experiments. (3) Grade 1 recall
+is 0/5 (support too small to conclude). Grade 4 recall 0.46, precision 0.86.
